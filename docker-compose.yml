@@ -47,6 +47,17 @@ services:
     networks:
       - ipais-network
 
+  # Mailpit (Email Testing)
+  mailpit:
+    image: axllent/mailpit
+    container_name: ipais-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP port
+      - "8025:8025" # Web Dashboard
+    networks:
+      - ipais-network
+
 networks:
   ipais-network:
     driver: bridge
