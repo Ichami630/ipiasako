@@ -1,5 +1,6 @@
-# Project container name
+# Project container names
 APP_CONTAINER=ipais-app
+NODE_CONTAINER=ipais-node
 
 # Start containers
 up:
@@ -9,17 +10,26 @@ up:
 down:
 	docker compose down
 
+# stop containers and remove volumes (use with caution, as this will delete your database data)
+down-volumes:
+	docker compose down -v
+
 # Restart containers
 restart:
 	docker compose down && docker compose up -d --build
 
-# Enter app container
+# Enter containers
 bash:
 	docker exec -it $(APP_CONTAINER) bash
 
-# Install dependencies
+bash-node:
+	docker exec -it $(NODE_CONTAINER) sh
+
+# Install dependencies (PHP & Node)
 install:
 	docker exec -it $(APP_CONTAINER) composer install
+	docker exec -it $(NODE_CONTAINER) npm install
+
 
 # Generate app key
 key:
@@ -29,19 +39,28 @@ key:
 migrate:
 	docker exec -it $(APP_CONTAINER) php artisan migrate
 
-# Full setup (first time)
-setup:
-	docker compose up -d --build
-	docker exec -it $(APP_CONTAINER) composer install
-	docker exec -it $(APP_CONTAINER) php artisan key:generate
+# Apply migrations and seed data
+seed:
 	docker exec -it $(APP_CONTAINER) php artisan migrate:fresh --seed
 
-session:
-	docker exec -it $(APP_CONTAINER) php artisan session:table
+init-frontend:
+	docker exec -it $(APP_CONTAINER) composer require laravel/breeze --dev
+	docker exec -it $(APP_CONTAINER) php artisan breeze:install vue --dark
+	docker exec -it $(APP_CONTAINER) composer require inertiajs/inertia-laravel
+	docker exec -it $(NODE_CONTAINER) npm install vue @vitejs/plugin-vue
+	docker exec -it $(NODE_CONTAINER) npm install
+	@echo "Setup complete. Now run make setup or make migrate"
 
-exec:
-	docker exec -it ${APP_CONTAINER} /bin/bash
+# Full setup (Updated for Node & Inertia)
+setup:
+	docker compose up -d --build
+	@echo "Waiting for Node container to initialize..."
+	@sleep 10
+	docker exec -it $(APP_CONTAINER) composer install
+	docker exec -it $(APP_CONTAINER) php artisan key:generate
+	@make init-frontend
 
 # Clear cache
 clear:
 	docker exec -it $(APP_CONTAINER) php artisan optimize:clear
+
