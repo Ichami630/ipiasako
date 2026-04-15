@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -13,6 +14,15 @@ Route::get('/', function () {
         'phpVersion' => PHP_VERSION,
     ]);
 });
+
+// student routes (intentionally made public for testing purposes)
+Route::resource('students', StudentController::class)
+    ->only(['index', 'store', 'update', 'destroy'])->names([
+        'index' => 'students.index',
+        'store' => 'students.store',
+        'update' => 'students.update',
+        'destroy' => 'students.destroy',
+    ]);
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
