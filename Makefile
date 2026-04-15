@@ -49,16 +49,20 @@ init-frontend:
 	docker exec -it $(APP_CONTAINER) composer require inertiajs/inertia-laravel
 	docker exec -it $(NODE_CONTAINER) npm install vue @vitejs/plugin-vue
 	docker exec -it $(NODE_CONTAINER) npm install
-	@echo "Setup complete. Now run make setup or make migrate"
+	@echo "Frontend setup complete"
 
 # Full setup (Updated for Node & Inertia)
 setup:
 	docker compose up -d --build
-	@echo "Waiting for Node container to initialize..."
+	@echo "Waiting for containers to initialize..."
 	@sleep 10
 	docker exec -it $(APP_CONTAINER) composer install
 	docker exec -it $(APP_CONTAINER) php artisan key:generate
 	@make init-frontend
+	@echo "Running migrations and seeding data..."
+	@sleep 5
+	@make seed
+	@echo "Setup complete! Access the app at http://localhost:8080"
 
 # Clear cache
 clear:
