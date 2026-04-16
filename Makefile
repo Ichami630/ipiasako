@@ -62,7 +62,7 @@ setup:
 	@echo "Running migrations and seeding data..."
 	@sleep 5
 	@make seed
-	@echo "Setup complete! Access the app at http://localhost:8080"
+	@echo "Setup complete! Access the app at http://localhost:8080/students"
 
 # Clear cache
 clear:
