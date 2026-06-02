@@ -1,8 +1,7 @@
 # https://docs.docker.com/compose/docker-compose
 # https://docs.docker.com/desktop/
 services:
-
-# web server container
+  # web server container
   app:
     build:
       context: .
@@ -21,7 +20,7 @@ services:
     container_name: ipais-nginx
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "8080:80"
     volumes:
       - ./:/var/www
       - ./docker-compose/nginx:/etc/nginx/conf.d/
@@ -41,7 +40,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_USER: ${DB_USERNAME}
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - ipais-dbdata:/var/lib/mysql
     networks:
@@ -55,6 +54,19 @@ services:
     ports:
       - "1025:1025" # SMTP port
       - "8025:8025" # Web Dashboard
+    networks:
+      - ipais-network
+
+  #phpmyadmin (MySQL web-base GUI)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: ipais-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
     networks:
       - ipais-network
 
